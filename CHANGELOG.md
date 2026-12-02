@@ -2,6 +2,11 @@
 
 Toutes les évolutions notables de ce dépôt. Format inspiré de Keep a Changelog.
 
+## 2026-12-02 — Release v2.18.2 — Plus d'avis « prompt.attachment hook was skipped »
+
+- Le mod epicmaster-band n'écoute plus `prompt.attachment` (détail dans l'entrée ci-dessous) : l'avis affiché en début de session disparaît.
+- Version 2.18.2 (VERSION + plugin.json).
+
 ## 2026-12-02 — Fin de plan sans crochet prompt.attachment
 
 - Le mod epicmaster-band n'écoute plus `prompt.attachment` : `cc-plugin-sec-default` consommait l'événement avant lui, et Claude Code affichait « its prompt.attachment hook was skipped » à chaque session.
