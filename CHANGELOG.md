@@ -2,6 +2,12 @@
 
 Toutes les évolutions notables de ce dépôt. Format inspiré de Keep a Changelog.
 
+## 2026-12-02 — Fin de plan sans crochet prompt.attachment
+
+- Le mod epicmaster-band n'écoute plus `prompt.attachment` : `cc-plugin-sec-default` consommait l'événement avant lui, et Claude Code affichait « its prompt.attachment hook was skipped » à chaque session.
+- Atom `planFile` retiré (types compris) ; le chemin du plan vient de l'entrée d'ExitPlanMode, sinon de l'indice que le modèle résout (comportement de fait depuis v2.16.1).
+- Tests `plan-scope.test.ts` adaptés (chemin passé à ExitPlanMode) ; ARCHITECTURE.md à jour.
+
 ## 2026-11-12 — Release v2.18.1 — Hooks increvables (US#193, US#194)
 
 - US#193 : hooks.json autonome (commande sh -c sans bin/pmz-hook), détaillé dans l'entrée ci-dessous.

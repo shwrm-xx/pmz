@@ -3,6 +3,7 @@ import { describe, expect, mock, test } from 'claude-code/testing'
 import type { On } from 'claude-code'
 import { APPROVE, MIN_HUMAN_MS, PLAN_HINT, QUESTION, SCOPE, denyRevise, denyScope } from '../hooks/plan-scope'
 
+// Le mod n'écoute plus prompt.attachment (v2.18.2) : le chemin vient de l'entrée d'ExitPlanMode.
 const SURFACES = ['terminal', 'desktop'] as const
 const PLAN = '/home/u/.claude/plans/p.md'
 
@@ -20,13 +21,10 @@ function setup(on: On, box: Box) {
     if (box.answer instanceof Error) throw box.answer
     return { result: { answers: { [QUESTION]: box.answer } } } as never
   })
-  // Ce que le moteur ferait sous le mod : la pièce passe telle quelle, ExitPlanMode s'exécute.
-  on('prompt.attachment', (_$, e) => ({ text: (e as { text: string }).text }) as never)
+  // Ce que le moteur ferait sous le mod : ExitPlanMode s'exécute.
   on('tool.call', { tool: 'ExitPlanMode' }, () => ({ result: {} }) as never)
   mock.env(on, { HOME: '/home/u' })
 }
-const attach = ($: any, planFilePath: string) =>
-  $.prompt.attachment({ type: 'plan_mode', text: 'Plan mode is active.', origin: { kind: 'engine' }, detail: { planFilePath } } as never)
 
 describe('fin de plan', () => {
   test('libellés exacts', () => {
@@ -35,14 +33,14 @@ describe('fin de plan', () => {
     expect(denyRevise('x')).toContain('révision du plan : x')
   })
   for (const surface of SURFACES) {
-    test(`${surface} : rappel du mode plan jamais vu, sans backlog -> question quand même, indice de chemin`, async ($, on) => {
+    test(`${surface} : sans planFilePath, sans backlog -> question quand même, indice de chemin`, async ($, on) => {
       const box: Box = { pmz: false, asked: 0, answer: SCOPE, nexted: 0 }
       setup(on, box)
       const out = await $.tool.call({ tool: 'ExitPlanMode' } as never)
       expect(box.asked).toBe(1)
       expect((out as { deny?: string }).deny).toContain(`--plan ${PLAN_HINT}`)
     })
-    test(`${surface} : planFilePath dans l'entrée d'ExitPlanMode prime`, async ($, on) => {
+    test(`${surface} : planFilePath dans l'entrée d'ExitPlanMode utilisé`, async ($, on) => {
       const box: Box = { pmz: true, asked: 0, answer: SCOPE, nexted: 0 }
       setup(on, box)
       const out = await $.tool.call({ tool: 'ExitPlanMode', planFilePath: '/x/plan.md' } as never)
@@ -51,8 +49,7 @@ describe('fin de plan', () => {
     test(`${surface} : Scope -> deny avec --plan, Approuver -> next, rejet -> next`, async ($, on) => {
       const box: Box = { pmz: true, asked: 0, answer: SCOPE, nexted: 0 }
       setup(on, box)
-      await attach($, PLAN)
-      const a = await $.tool.call({ tool: 'ExitPlanMode' } as never)
+      const a = await $.tool.call({ tool: 'ExitPlanMode', planFilePath: PLAN } as never)
       expect((a as { deny?: string }).deny).toContain(`--plan ${PLAN}`)
       box.answer = APPROVE
       expect((await $.tool.call({ tool: 'ExitPlanMode' } as never) as { deny?: string }).deny).toBeUndefined()
@@ -65,7 +62,6 @@ describe('fin de plan', () => {
     test(`${surface} : réponse instantanée (question jamais vue) -> pas de Scope forcé, carte native`, async ($, on) => {
       const box: Box = { pmz: true, asked: 0, answer: SCOPE, nexted: 0, thinkMs: 0 }
       setup(on, box)
-      await attach($, PLAN)
       const out = await $.tool.call({ tool: 'ExitPlanMode' } as never)
       expect(box.asked).toBe(1)
       expect((out as { deny?: string }).deny).toBeUndefined()

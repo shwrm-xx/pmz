@@ -910,11 +910,11 @@ par une commande `sh -c` autonome (US#193) — voir « Canal plugin Claude Code 
   à un plan visible n'est pas réarmée (la maître qui propose la suivante garde le sien). Fail-open :
   hooks après `next`, `.catch` → `next(e)`, jamais de refus.
 - **Fin de plan (US#179, contrat US#177)** : `mods/epicmaster-band/hooks/plan-scope.ts` (`registerPlanScope`, appelé
-  par `register`). `prompt.attachment` (`plan_mode`/`plan_mode_reentry`) retient `planFilePath` dans l'atom
-  `planFile` ; `tool.call` `ExitPlanMode` (boucle principale seule — v2.16.1 : plus de garde « `planFile`
-  connu » ni « backlog lisible », car un autre plugin peut consommer `prompt.attachment` avant le mod et la
-  fin de plan précède souvent le 1er backlog) pose `$.ui.ask` (v2.17.2 : réponse en moins de `MIN_HUMAN_MS` = 1 s, mesurée par `$.clock.now`, = question jamais vue -> `next(e)`, jamais de Scope forcé ; libellé « Scope » sans « (recommandé) ») : Scope -> `{ deny }` dictant
-  `/pmz:scope --plan <chemin>` (chemin = `planFilePath` de l'entrée d'ExitPlanMode, sinon l'atom, sinon
+  par `register`). `tool.call` `ExitPlanMode` (boucle principale seule — v2.16.1 : plus de garde « chemin
+  connu » ni « backlog lisible », la fin de plan précède souvent le 1er backlog ; v2.18.2 : plus de crochet
+  `prompt.attachment` ni d'atom `planFile` — un autre plugin, `cc-plugin-sec-default`, consommait l'événement
+  avant le mod et Claude Code affichait « its prompt.attachment hook was skipped » à chaque session) pose `$.ui.ask` (v2.17.2 : réponse en moins de `MIN_HUMAN_MS` = 1 s, mesurée par `$.clock.now`, = question jamais vue -> `next(e)`, jamais de Scope forcé ; libellé « Scope » sans « (recommandé) ») : Scope -> `{ deny }` dictant
+  `/pmz:scope --plan <chemin>` (chemin = `planFilePath` de l'entrée d'ExitPlanMode, sinon
   indice « chemin du rappel du mode plan » que le modèle résout) (la capture #178
   ne tourne pas, hook du mod avant `PreToolUse`), Approuver -> `next(e)` (carte native), autre -> refus de
   révision. Fail-open : tout échec -> `next(e)`.
